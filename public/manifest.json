@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/web-manifest-combined.json",
+  "name": "Work reporter",
+  "short_name": "Work reporter",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f3efe6",
+  "description": "Log work shifts and email a weekly report."
+}

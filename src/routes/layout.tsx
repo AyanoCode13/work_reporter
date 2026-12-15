@@ -1,0 +1,110 @@
+import { $, component$, Slot, useOnDocument } from "@builder.io/qwik";
+import { Form, Link, routeAction$, useLocation, zod$, z } from "@builder.io/qwik-city";
+import { isValidTimeZone } from "../lib/time";
+import { readUser } from "../lib/session";
+import { useSession, useSignOut } from "./plugin@auth";
+
+const links = [
+  { href: "/", label: "Today" },
+  { href: "/week", label: "Week" },
+  { href: "/settings", label: "Settings" },
+];
+
+export const useCaptureTimezone = routeAction$(
+  async (data, { sharedMap, fail }) => {
+    const sessionUser = readUser(sharedMap);
+    if (!sessionUser) return fail(401, { message: "Sign in again." });
+    const timezone = data.timezone.trim();
+    if (!isValidTimeZone(timezone)) return fail(400, { message: "Invalid timezone." });
+    const { prisma } = await import("../lib/db");
+    const existing = await prisma.user.findUnique({
+      where: { id: sessionUser.id },
+      select: { timezone: true },
+    });
+    if (!existing) return fail(401, { message: "Sign in again." });
+    if (!existing.timezone) {
+      await prisma.user.update({
+        where: { id: sessionUser.id },
+        data: { timezone },
+      });
+    }
+    return { ok: true };
+  },
+  zod$({ timezone: z.string() }),
+);
+
+export default component$(() => {
+  const captureTimezone = useCaptureTimezone();
+  const session = useSession();
+  const signOut = useSignOut();
+  const location = useLocation();
+
+  useOnDocument(
+    "qvisible",
+    $(async () => {
+      const current = session.value?.user;
+      if (!current || current.timezone) return;
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (!timezone) return;
+      const saved = await captureTimezone.submit({ timezone });
+      if ("ok" in saved.value && saved.value.ok) window.location.reload();
+    }),
+  );
+  const path =
+    location.url.pathname.length > 1
+      ? location.url.pathname.replace(/\/+$/, "")
+      : location.url.pathname;
+  const user = session.value?.user;
+
+  if (path === "/signin" || path.startsWith("/auth") || !user) {
+    return (
+      <main class="mx-auto flex min-h-screen max-w-lg items-center px-4 py-16">
+        <div class="w-full">
+          <Slot />
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <div class="min-h-screen">
+      <header class="border-b border-line bg-card">
+        <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
+          <Link href="/" class="font-serif text-2xl font-semibold tracking-tight">
+            Work reporter
+          </Link>
+          <nav class="flex gap-1" aria-label="Sections">
+            {links.map((link) => {
+              const active = link.href === "/" ? path === "/" : path.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  class="nav-link"
+                  data-active={active ? "true" : "false"}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div class="ml-auto flex items-center gap-3">
+            <span class="max-w-40 truncate text-sm text-muted">
+              {user.name || user.email}
+            </span>
+            <Form action={signOut}>
+              <input type="hidden" name="redirectTo" value="/signin" />
+              <button class="btn btn-ghost" type="submit">
+                Sign out
+              </button>
+            </Form>
+          </div>
+        </div>
+      </header>
+      <main class="mx-auto max-w-3xl px-4 py-8">
+        <Slot />
+      </main>
+    </div>
+  );
+});
