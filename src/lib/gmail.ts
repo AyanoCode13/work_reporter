@@ -1,6 +1,6 @@
 import { prisma } from "./db";
 import { AppError } from "./errors";
-import { buildRawMessage } from "./mail-message";
+import { buildRawMessage, type MailImage } from "./mail-message";
 
 type GoogleAccount = {
   id: string;
@@ -89,6 +89,7 @@ export async function sendGmail(input: {
   subject: string;
   text: string;
   html: string;
+  images?: MailImage[];
 }): Promise<void> {
   const token = await accessTokenFor(input.userId);
   const raw = Buffer.from(

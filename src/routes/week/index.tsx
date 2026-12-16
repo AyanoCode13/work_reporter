@@ -44,6 +44,12 @@ export const useWeek = routeLoader$(async ({ sharedMap, url, redirect }) => {
         endedAt: { not: null },
       },
       orderBy: { startedAt: "asc" },
+      include: {
+        errors: {
+          orderBy: { startedAt: "asc" },
+          include: { images: { select: { id: true, contentType: true } } },
+        },
+      },
     }),
     prisma.shift.findFirst({
       where: { userId: user.id, endedAt: null, startedAt: { lt: weekEnd } },
@@ -56,7 +62,19 @@ export const useWeek = routeLoader$(async ({ sharedMap, url, redirect }) => {
 
   const completed: ReportShift[] = rows.flatMap((shift) =>
     shift.endedAt
-      ? [{ startedAt: shift.startedAt, endedAt: shift.endedAt, note: shift.note }]
+      ? [
+          {
+            startedAt: shift.startedAt,
+            endedAt: shift.endedAt,
+            note: shift.note,
+            errors: shift.errors.map((error) => ({
+              startedAt: error.startedAt,
+              endedAt: error.endedAt,
+              note: error.note,
+              images: error.images,
+            })),
+          },
+        ]
       : [],
   );
   const report = buildReport(completed, weekStart, timeZone, user.name, user.emailSubject);
@@ -155,6 +173,28 @@ export default component$(() => {
                       <span class="ml-2 text-muted">{shift.hoursLabel}</span>
                     </p>
                     {shift.note && <p class="text-muted">{shift.note}</p>}
+                    {shift.errors.map((error, errorIndex) => (
+                      <div key={`${day.dateKey}-${index}-${errorIndex}`} class="mt-2 border-l-2 border-clay pl-3">
+                        <p>
+                          Error {error.startLabel}–{error.endLabel}
+                        </p>
+                        <p class="text-muted">{error.note}</p>
+                        {error.images.length > 0 && (
+                          <div class="mt-2 flex flex-wrap gap-2">
+                            {error.images.map((image) => (
+                              <img
+                                key={image.id}
+                                src={`/error-images/${image.id}`}
+                                alt={error.note}
+                                width={96}
+                                height={96}
+                                class="h-24 w-24 rounded-lg object-cover"
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </li>
                 ))}
               </ul>

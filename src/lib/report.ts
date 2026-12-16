@@ -6,10 +6,30 @@ import {
   dateKey,
 } from "./time";
 
+export type ReportErrorImage = {
+  id: string;
+  contentType: string;
+};
+
+export type ReportError = {
+  startedAt: Date;
+  endedAt: Date | null;
+  note: string;
+  images: ReportErrorImage[];
+};
+
 export type ReportShift = {
   startedAt: Date;
   endedAt: Date;
   note: string | null;
+  errors?: ReportError[];
+};
+
+export type ReportErrorLine = {
+  startLabel: string;
+  endLabel: string;
+  note: string;
+  images: ReportErrorImage[];
 };
 
 export type ReportShiftLine = {
@@ -18,6 +38,7 @@ export type ReportShiftLine = {
   hoursLabel: string;
   minutes: number;
   note: string | null;
+  errors: ReportErrorLine[];
 };
 
 export type ReportDay = {
@@ -34,6 +55,18 @@ export type WorkReport = {
   totalMinutes: number;
   days: ReportDay[];
 };
+
+export function toEmailHtml(html: string): string {
+  return html.replaceAll(
+    /\/error-images\/([A-Za-z0-9_-]+)/g,
+    "cid:error-image-$1@work-reporter",
+  );
+}
+
+function pictureLine(count: number): string | null {
+  if (count === 0) return null;
+  return count === 1 ? "  1 picture" : `  ${count} pictures`;
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -76,6 +109,12 @@ export function buildReport(
       hoursLabel: formatHours(minutes),
       minutes,
       note: shift.note,
+      errors: (shift.errors ?? []).map((error) => ({
+        startLabel: formatTime(error.startedAt, timeZone),
+        endLabel: error.endedAt ? formatTime(error.endedAt, timeZone) : "open",
+        note: error.note,
+        images: error.images,
+      })),
     });
     day.minutes += minutes;
   }
@@ -94,6 +133,11 @@ export function buildReport(
       ...day.shifts.flatMap((shift) => [
         `${shift.startLabel}–${shift.endLabel}  ${shift.hoursLabel}`,
         shift.note ? `  ${shift.note}` : null,
+        ...shift.errors.flatMap((error) => [
+          `  Error ${error.startLabel}–${error.endLabel}`,
+          `    ${error.note}`,
+          pictureLine(error.images.length),
+        ]),
       ]),
       `Daily total: ${formatHours(day.minutes)}`,
       "",
@@ -111,8 +155,19 @@ export function buildReport(
           const note = shift.note
             ? `<div style="color:#5e584f;font-size:13px;margin-top:2px;">${escapeHtml(shift.note)}</div>`
             : "";
+          const errors = shift.errors
+            .map((error) => {
+              const images = error.images
+                .map(
+                  (image) =>
+                    `<img src="/error-images/${image.id}" alt="${escapeHtml(error.note)}" style="display:block;margin-top:8px;max-width:420px;height:auto;border-radius:8px;" />`,
+                )
+                .join("");
+              return `<div style="margin-top:8px;color:#5e584f;">Error ${error.startLabel}–${error.endLabel}<div>${escapeHtml(error.note)}</div>${images}</div>`;
+            })
+            .join("");
           return `<tr>
-            <td style="padding:6px 12px 6px 0;vertical-align:top;">${shift.startLabel}–${shift.endLabel}</td>
+            <td style="padding:6px 12px 6px 0;vertical-align:top;">${shift.startLabel}–${shift.endLabel}${errors}</td>
             <td style="padding:6px 0;vertical-align:top;text-align:right;">${shift.hoursLabel}${note}</td>
           </tr>`;
         })

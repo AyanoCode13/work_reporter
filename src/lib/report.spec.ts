@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReport } from "./report";
+import { buildReport, toEmailHtml } from "./report";
 import { zonedTimeToUtc } from "./time";
 import { buildRawMessage } from "./mail-message";
 
@@ -21,6 +21,20 @@ describe("weekly report", () => {
             "Europe/Helsinki",
           ),
           note: "Stock <room>",
+          errors: [
+            {
+              startedAt: zonedTimeToUtc(
+                { year: 2026, month: 12, day: 15, hour: 12, minute: 0 },
+                "Europe/Helsinki",
+              ),
+              endedAt: zonedTimeToUtc(
+                { year: 2026, month: 12, day: 15, hour: 12, minute: 30 },
+                "Europe/Helsinki",
+              ),
+              note: "Line stopped",
+              images: [{ id: "img1", contentType: "image/jpeg" }],
+            },
+          ],
         },
         {
           startedAt: zonedTimeToUtc(
@@ -52,6 +66,10 @@ describe("weekly report", () => {
     expect(report.text).not.toContain("Monday");
     expect(report.html).toContain("Stock &lt;room&gt;");
     expect(report.html).not.toContain("Stock <room>");
+    expect(report.text).toContain("Line stopped");
+    expect(report.text).toContain("1 picture");
+    expect(report.html).toContain("/error-images/img1");
+    expect(toEmailHtml(report.html)).toContain("cid:error-image-img1@work-reporter");
   });
 
   it("encodes a non-ascii subject in the Gmail message", () => {
@@ -69,5 +87,24 @@ describe("weekly report", () => {
     expect(raw).toContain("Week total: 10h");
     expect(raw.startsWith("From:")).toBe(true);
     expect(raw.includes("\r\n")).toBe(true);
+    const withPicture = buildRawMessage({
+      fromName: "Ada",
+      fromEmail: "ada@example.com",
+      to: "boss@example.com",
+      subject: "Work report",
+      text: "1 picture",
+      html: '<img src="cid:error-image-img1@work-reporter" alt="Line stopped" />',
+      images: [
+        {
+          cid: "error-image-img1@work-reporter",
+          contentType: "image/jpeg",
+          filename: "line.jpg",
+          data: new Uint8Array([1, 2, 3]),
+        },
+      ],
+    });
+    expect(withPicture).toContain("multipart/mixed");
+    expect(withPicture).toContain("Content-ID: <error-image-img1@work-reporter>");
+    expect(withPicture).toContain("Content-Type: image/jpeg");
   });
 });
