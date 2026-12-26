@@ -1,4 +1,4 @@
-import { $, component$, Slot, useOnDocument } from "@builder.io/qwik";
+import { $, component$, Slot } from "@builder.io/qwik";
 import { Form, Link, routeAction$, useLocation, zod$, z } from "@builder.io/qwik-city";
 import { isValidTimeZone } from "../lib/time";
 import { readUser } from "../lib/session";
@@ -39,17 +39,16 @@ export default component$(() => {
   const signOut = useSignOut();
   const location = useLocation();
 
-  useOnDocument(
-    "qvisible",
-    $(async () => {
-      const current = session.value?.user;
-      if (!current || current.timezone) return;
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (!timezone) return;
-      const saved = await captureTimezone.submit({ timezone });
-      if ("ok" in saved.value && saved.value.ok) window.location.reload();
-    }),
-  );
+  // qvisible is observed only on elements with on:qvisible. A document
+  // listener never runs, so the timezone would stay empty and Send stays off.
+  const saveTimezone = $(async () => {
+    const current = session.value?.user;
+    if (!current || current.timezone) return;
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!timezone) return;
+    const saved = await captureTimezone.submit({ timezone });
+    if (saved.value && "ok" in saved.value && saved.value.ok) window.location.reload();
+  });
   const path =
     location.url.pathname.length > 1
       ? location.url.pathname.replace(/\/+$/, "")
@@ -67,7 +66,7 @@ export default component$(() => {
   }
 
   return (
-    <div class="min-h-screen">
+    <div class="min-h-screen" onQvisible$={saveTimezone}>
       <header class="border-b border-line bg-card">
         <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
           <Link href="/" class="font-serif text-2xl font-semibold tracking-tight">

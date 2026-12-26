@@ -16,13 +16,13 @@
     "serve": "node server/entry.express",
     "test": "vitest run",
     "postinstall": "prisma generate",
-    "dev": "vite --mode ssr --host --port 5173",
+    "dev": "node scripts/with-extra-ca.mjs node_modules/vite/bin/vite.js --mode ssr --host --port 5173",
     "dev.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",
     "fmt": "prettier --write .",
     "fmt.check": "prettier --check .",
     "lint": "eslint \"src/**/*.ts*\"",
     "preview": "qwik build preview && vite preview --open",
-    "start": "vite --open --mode ssr --host --port 5173",
+    "start": "node scripts/with-extra-ca.mjs node_modules/vite/bin/vite.js --open --mode ssr --host --port 5173",
     "qwik": "qwik"
   },
   "devDependencies": {
