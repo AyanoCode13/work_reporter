@@ -1,0 +1,28 @@
+# Recreate the work reporter Web Service from this repo.
+# Secrets stay in the Render Dashboard; this file only names the keys.
+services:
+  - type: web
+    name: work-reporter
+    runtime: node
+    # --include=dev: Render sets NODE_ENV=production, and the build needs Vite,
+    # Qwik, and the Prisma CLI. prisma migrate deploy reads DATABASE_URL_UNPOOLED
+    # from prisma.config.ts.
+    buildCommand: npm install --include=dev && npx prisma migrate deploy && npm run build
+    startCommand: npm run serve
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: AUTH_GOOGLE_ID
+        sync: false
+      - key: AUTH_GOOGLE_SECRET
+        sync: false
+      - key: ORIGIN
+        sync: false
+      - key: AUTH_URL
+        sync: false
+      - key: ALLOWED_GOOGLE_EMAIL
+        sync: false
