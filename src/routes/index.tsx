@@ -3,7 +3,7 @@ import { Link, routeLoader$, type DocumentHead } from "@builder.io/qwik-city";
 import { readUser } from "../lib/session";
 
 export const usePublicHome = routeLoader$(async ({ sharedMap, redirect }) => {
-  if (readUser(sharedMap)) throw redirect(302, "/home");
+  if (readUser(sharedMap)) throw redirect(302, "/dashboard");
   return {};
 });
 
