@@ -5,7 +5,7 @@ import { readUser } from "../lib/session";
 import { useSession, useSignOut } from "./plugin@auth";
 
 const links = [
-  { href: "/home", label: "Today" },
+  { href: "/dashboard", label: "Today" },
   { href: "/week", label: "Week" },
   { href: "/settings", label: "Settings" },
 ];
@@ -97,7 +97,7 @@ export default component$(() => {
     <div class="min-h-screen" onQvisible$={saveTimezone}>
       <header class="border-b border-line bg-card">
         <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
-          <Link href="/home" class="font-serif text-2xl font-semibold tracking-tight">
+          <Link href="/dashboard" class="font-serif text-2xl font-semibold tracking-tight">
             Work reporter
           </Link>
           <nav class="flex gap-1" aria-label="Sections">
