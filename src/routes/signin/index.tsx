@@ -33,7 +33,7 @@ export default component$(() => {
       )}
       <Form action={signIn} class="mt-6">
         <input type="hidden" name="providerId" value="google" />
-        <input type="hidden" name="redirectTo" value={callback === "/" ? "/home" : callback} />
+        <input type="hidden" name="redirectTo" value={callback === "/" ? "/dashboard" : callback} />
         <div class="flex items-start gap-3 text-sm">
           <input
             id="agree-legal"
