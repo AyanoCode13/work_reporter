@@ -141,7 +141,7 @@ export default component$(() => {
               {user.name || user.email}
             </span>
             <Form action={signOut}>
-              <input type="hidden" name="redirectTo" value="/signin" />
+              <input type="hidden" name="redirectTo" value="/home" />
               <button class="btn btn-ghost" type="submit">
                 Sign out
               </button>
