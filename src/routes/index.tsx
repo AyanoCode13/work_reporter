@@ -1,6 +1,7 @@
 import { component$, useSignal, useTask$ } from "@builder.io/qwik";
 import {
   Form,
+  Link,
   routeAction$,
   routeLoader$,
   zod$,
@@ -75,7 +76,7 @@ function shownErrors(
 
 export const useToday = routeLoader$(async ({ sharedMap, url, redirect }) => {
   const sessionUser = readUser(sharedMap);
-  if (!sessionUser) throw redirect(302, "/signin");
+  if (!sessionUser) return { publicHome: true as const };
   const { prisma } = await import("../lib/db");
   const user = await prisma.user.findUnique({ where: { id: sessionUser.id } });
   if (!user) throw redirect(302, "/signin");
@@ -112,6 +113,7 @@ export const useToday = routeLoader$(async ({ sharedMap, url, redirect }) => {
     });
 
   return {
+    publicHome: false as const,
     dayKey: dateKey(dayStart, timeZone),
     dayLabel: formatDayHeading(dayStart, timeZone),
     prevDay: dateKey(addCalendarDays(dayStart, timeZone, -1), timeZone),
@@ -693,6 +695,38 @@ export default component$(() => {
   const update = useUpdateShift();
   const updateStart = useUpdateOpenStart();
   const remove = useDeleteShift();
+  const page = today.value;
+  if (page.publicHome) {
+    return (
+      <section class="card space-y-4">
+        <p class="text-sm font-semibold tracking-[0.16em] text-pine uppercase">Work reporter</p>
+        <h1 class="font-serif text-4xl leading-tight">Log shifts and send a weekly report</h1>
+        <p class="text-muted">
+          Work reporter is a personal shift log. Sign in with Google, record when each shift starts
+          and ends, and note the intervals when an error stops the work. You can attach pictures to
+          those errors from this computer or from a phone.
+        </p>
+        <p class="text-muted">
+          At the end of the week, the app builds a Monday–Sunday report and sends it from your own
+          Gmail account to the boss email saved in Settings.
+        </p>
+        <p class="text-sm">
+          Read the{" "}
+          <Link class="font-semibold text-pine underline" href="/privacy">
+            privacy policy
+          </Link>{" "}
+          and the{" "}
+          <Link class="font-semibold text-pine underline" href="/terms">
+            terms of service
+          </Link>
+          .
+        </p>
+        <Link class="btn btn-primary w-full" href="/signin">
+          Sign in
+        </Link>
+      </section>
+    );
+  }
   const message =
     start.value?.message ||
     end.value?.message ||
@@ -706,13 +740,13 @@ export default component$(() => {
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p class="text-sm text-muted">Workday</p>
-          <h1 class="font-serif text-4xl tracking-tight">{today.value.dayLabel}</h1>
+          <h1 class="font-serif text-4xl tracking-tight">{page.dayLabel}</h1>
         </div>
         <div class="flex gap-2">
-          <a class="btn btn-ghost" href={`/?day=${today.value.prevDay}`}>
+          <a class="btn btn-ghost" href={`/?day=${page.prevDay}`}>
             Previous day
           </a>
-          <a class="btn btn-ghost" href={`/?day=${today.value.nextDay}`}>
+          <a class="btn btn-ghost" href={`/?day=${page.nextDay}`}>
             Next day
           </a>
         </div>
@@ -725,12 +759,12 @@ export default component$(() => {
       )}
 
       <section class="card">
-        {today.value.open ? (
+        {page.open ? (
           <div class="space-y-4">
             <div>
               <p class="text-sm font-semibold tracking-[0.14em] text-pine uppercase">In progress</p>
               <p class="mt-1 text-lg">
-                Started {today.value.open.dayLabel} at {today.value.open.startLabel}
+                Started {page.open.dayLabel} at {page.open.startLabel}
               </p>
             </div>
             <Form action={end}>
@@ -746,7 +780,7 @@ export default component$(() => {
                   type="datetime-local"
                   name="start"
                   required
-                  value={today.value.open.startValue}
+                  value={page.open.startValue}
                 />
               </label>
               <button class="btn btn-ghost" type="submit">
@@ -754,10 +788,10 @@ export default component$(() => {
               </button>
             </Form>
             <ShiftErrors
-              shiftId={today.value.open.id}
-              dayKey={today.value.dayKey}
-              errors={today.value.open.errors}
-              canStart={!today.value.open.errors.some((error) => error.open)}
+              shiftId={page.open.id}
+              dayKey={page.dayKey}
+              errors={page.open.errors}
+              canStart={!page.open.errors.some((error) => error.open)}
             />
           </div>
         ) : (
@@ -778,15 +812,15 @@ export default component$(() => {
       <section class="space-y-3">
         <div class="flex items-baseline justify-between">
           <h2 class="font-serif text-2xl">Finished shifts</h2>
-          {today.value.shifts.length > 0 && (
-            <p class="text-sm text-muted">Day total {today.value.dayTotal}</p>
+          {page.shifts.length > 0 && (
+            <p class="text-sm text-muted">Day total {page.dayTotal}</p>
           )}
         </div>
-        {today.value.shifts.length === 0 ? (
+        {page.shifts.length === 0 ? (
           <p class="card text-muted">No finished shifts on this day yet.</p>
         ) : (
           <ul class="space-y-3">
-            {today.value.shifts.map((shift) => (
+            {page.shifts.map((shift) => (
               <li key={shift.id} class="card">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -798,7 +832,7 @@ export default component$(() => {
                   </div>
                   <Form action={remove}>
                     <input type="hidden" name="id" value={shift.id} />
-                    <input type="hidden" name="day" value={today.value.dayKey} />
+                    <input type="hidden" name="day" value={page.dayKey} />
                     <button class="btn btn-ghost" type="submit">
                       Delete
                     </button>
@@ -827,7 +861,7 @@ export default component$(() => {
                 </details>
                 <ShiftErrors
                   shiftId={shift.id}
-                  dayKey={today.value.dayKey}
+                  dayKey={page.dayKey}
                   errors={shift.errors}
                   canStart={false}
                 />
@@ -862,6 +896,15 @@ export default component$(() => {
   );
 });
 
-export const head: DocumentHead = {
-  title: "Today · Work reporter",
+export const head: DocumentHead = ({ resolveValue }) => {
+  const today = resolveValue(useToday);
+  return {
+    title: today.publicHome ? "Work reporter" : "Today · Work reporter",
+    meta: [
+      {
+        name: "google-site-verification",
+        content: "9rVTd-tFXaguVfLCiHnKRQeuNvKNSGoy73MU6MM2RWM",
+      },
+    ],
+  };
 };

@@ -92,6 +92,7 @@ export const onRequest: RequestHandler = async (event) => {
       ? event.url.pathname.replace(/\/+$/, "")
       : event.url.pathname;
   if (
+    path === "/" ||
     path === "/signin" ||
     path === "/privacy" ||
     path === "/terms" ||
