@@ -95,6 +95,7 @@ export const onRequest: RequestHandler = async (event) => {
     path === "/signin" ||
     path === "/privacy" ||
     path === "/terms" ||
+    path === "/googlef1c80b1aa94ac987.html" ||
     path.startsWith("/auth") ||
     path.startsWith("/upload")
   )
