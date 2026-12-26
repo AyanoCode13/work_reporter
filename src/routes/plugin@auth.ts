@@ -91,7 +91,14 @@ export const onRequest: RequestHandler = async (event) => {
     event.url.pathname.length > 1
       ? event.url.pathname.replace(/\/+$/, "")
       : event.url.pathname;
-  if (path === "/signin" || path.startsWith("/auth") || path.startsWith("/upload")) return;
+  if (
+    path === "/signin" ||
+    path === "/privacy" ||
+    path === "/terms" ||
+    path.startsWith("/auth") ||
+    path.startsWith("/upload")
+  )
+    return;
 
   const user = readUser(event.sharedMap);
   if (!user) {

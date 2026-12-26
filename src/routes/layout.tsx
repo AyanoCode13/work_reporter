@@ -55,6 +55,14 @@ export default component$(() => {
       : location.url.pathname;
   const user = session.value?.user;
 
+  if (path === "/privacy" || path === "/terms") {
+    return (
+      <main class="mx-auto min-h-screen max-w-lg px-4 py-16">
+        <Slot />
+      </main>
+    );
+  }
+
   if (path === "/signin" || path.startsWith("/auth") || !user) {
     return (
       <main class="mx-auto flex min-h-screen max-w-lg items-center px-4 py-16">
