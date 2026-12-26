@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://work-reporter.onrender.com/sitemap.xml
