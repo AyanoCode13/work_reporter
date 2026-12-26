@@ -5,7 +5,7 @@ import { readUser } from "../lib/session";
 import { useSession, useSignOut } from "./plugin@auth";
 
 const links = [
-  { href: "/", label: "Today" },
+  { href: "/home", label: "Today" },
   { href: "/week", label: "Week" },
   { href: "/settings", label: "Settings" },
 ];
@@ -77,12 +77,12 @@ export default component$(() => {
     <div class="min-h-screen" onQvisible$={saveTimezone}>
       <header class="border-b border-line bg-card">
         <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
-          <Link href="/" class="font-serif text-2xl font-semibold tracking-tight">
+          <Link href="/home" class="font-serif text-2xl font-semibold tracking-tight">
             Work reporter
           </Link>
           <nav class="flex gap-1" aria-label="Sections">
             {links.map((link) => {
-              const active = link.href === "/" ? path === "/" : path.startsWith(link.href);
+              const active = path === link.href || path.startsWith(`${link.href}/`);
               return (
                 <Link
                   key={link.href}
