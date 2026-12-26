@@ -1,21 +1,16 @@
 import { component$ } from "@builder.io/qwik";
-import { routeLoader$, type DocumentHead } from "@builder.io/qwik-city";
-import { WorkflowHome } from "../../components/workflow-home";
+import { routeLoader$ } from "@builder.io/qwik-city";
 import { readUser } from "../../lib/session";
 
-export const usePublicHome = routeLoader$(async ({ sharedMap, url, redirect }) => {
+export const useHomeRedirect = routeLoader$(async ({ sharedMap, url, redirect }) => {
   if (readUser(sharedMap)) {
     const day = url.searchParams.get("day");
     throw redirect(302, day ? `/dashboard?day=${encodeURIComponent(day)}` : "/dashboard");
   }
-  return {};
+  throw redirect(302, "/");
 });
 
 export default component$(() => {
-  usePublicHome();
-  return <WorkflowHome />;
+  useHomeRedirect();
+  return null;
 });
-
-export const head: DocumentHead = {
-  title: "How it works · Work reporter",
-};
