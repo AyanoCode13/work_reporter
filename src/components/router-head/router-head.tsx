@@ -14,7 +14,11 @@ export const RouterHead = component$(() => {
 
       <link rel="canonical" href={loc.url.href} />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <link rel="icon" href="/favicon.ico" sizes="any" />
+      <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <meta property="og:image" content={new URL("/work-reporter-logo.jpg", loc.url).href} />
+      <meta name="twitter:image" content={new URL("/work-reporter-logo.jpg", loc.url).href} />
 
       {head.meta.map((m) => (
         <meta key={m.key} {...m} />
