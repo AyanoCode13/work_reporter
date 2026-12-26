@@ -63,7 +63,7 @@ export default component$(() => {
     );
   }
 
-  if (!user && (path === "/" || path === "/home")) {
+  if (!user && (path === "/" || path === "/home" || path === "/signin")) {
     return (
       <div class="min-h-screen">
         <header class="border-b border-line bg-card">
@@ -86,9 +86,17 @@ export default component$(() => {
             </Link>
           </div>
         </header>
-        <main class="mx-auto max-w-5xl px-4 py-10">
-          <Slot />
-        </main>
+        {path === "/signin" ? (
+          <main class="mx-auto flex max-w-lg items-center px-4 py-16">
+            <div class="w-full">
+              <Slot />
+            </div>
+          </main>
+        ) : (
+          <main class="mx-auto max-w-5xl px-4 py-10">
+            <Slot />
+          </main>
+        )}
       </div>
     );
   }
