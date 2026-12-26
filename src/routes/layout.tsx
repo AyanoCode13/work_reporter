@@ -68,7 +68,17 @@ export default component$(() => {
       <div class="min-h-screen">
         <header class="border-b border-line bg-card">
           <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-4">
-            <Link href="/" class="font-serif text-2xl font-semibold tracking-tight">
+            <Link
+              href="/"
+              class="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight"
+            >
+              <img
+                src="/logo.png"
+                alt=""
+                width={36}
+                height={36}
+                class="h-9 w-9 rounded-lg"
+              />
               Work reporter
             </Link>
             <Link class="btn btn-primary ml-auto" href="/signin">
@@ -97,7 +107,17 @@ export default component$(() => {
     <div class="min-h-screen" onQvisible$={saveTimezone}>
       <header class="border-b border-line bg-card">
         <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
-          <Link href="/dashboard" class="font-serif text-2xl font-semibold tracking-tight">
+          <Link
+            href="/dashboard"
+            class="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight"
+          >
+            <img
+              src="/logo.png"
+              alt=""
+              width={36}
+              height={36}
+              class="h-9 w-9 rounded-lg"
+            />
             Work reporter
           </Link>
           <nav class="flex gap-1" aria-label="Sections">
