@@ -10,6 +10,7 @@ import {
 import { actionFailure, rethrowAbort } from "../../lib/action";
 import { picturesFromField } from "../../lib/error-pictures";
 import { AppError } from "../../lib/errors";
+import { WorkflowHome } from "../../components/workflow-home";
 import { readUser } from "../../lib/session";
 import { durationMinutes, formatHours } from "../../lib/shifts";
 import {
@@ -75,7 +76,7 @@ function shownErrors(
 
 export const useToday = routeLoader$(async ({ sharedMap, url, redirect }) => {
   const sessionUser = readUser(sharedMap);
-  if (!sessionUser) throw redirect(302, "/signin");
+  if (!sessionUser) return { publicPage: true as const };
   const { prisma } = await import("../../lib/db");
   const user = await prisma.user.findUnique({ where: { id: sessionUser.id } });
   if (!user) throw redirect(302, "/signin");
@@ -112,6 +113,7 @@ export const useToday = routeLoader$(async ({ sharedMap, url, redirect }) => {
     });
 
   return {
+    publicPage: false as const,
     dayKey: dateKey(dayStart, timeZone),
     dayLabel: formatDayHeading(dayStart, timeZone),
     prevDay: dateKey(addCalendarDays(dayStart, timeZone, -1), timeZone),
@@ -694,6 +696,7 @@ export default component$(() => {
   const updateStart = useUpdateOpenStart();
   const remove = useDeleteShift();
   const page = today.value;
+  if (page.publicPage) return <WorkflowHome />;
   const message =
     start.value?.message ||
     end.value?.message ||
@@ -863,6 +866,9 @@ export default component$(() => {
   );
 });
 
-export const head: DocumentHead = {
-  title: "Today · Work reporter",
+export const head: DocumentHead = ({ resolveValue }) => {
+  const today = resolveValue(useToday);
+  return {
+    title: today.publicPage ? "How it works · Work reporter" : "Today · Work reporter",
+  };
 };

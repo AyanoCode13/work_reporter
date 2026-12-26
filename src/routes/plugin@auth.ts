@@ -93,6 +93,7 @@ export const onRequest: RequestHandler = async (event) => {
       : event.url.pathname;
   if (
     path === "/" ||
+    path === "/home" ||
     path === "/signin" ||
     path === "/privacy" ||
     path === "/terms" ||

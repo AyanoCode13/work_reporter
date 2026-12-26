@@ -36,6 +36,9 @@ export default component$(() => {
       <Link class="btn btn-primary w-full" href="/signin">
         Sign in
       </Link>
+      <Link class="btn btn-ghost w-full" href="/home">
+        See how it works
+      </Link>
     </section>
   );
 });
