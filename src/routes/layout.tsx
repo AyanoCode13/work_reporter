@@ -71,19 +71,9 @@ export default component$(() => {
             <Link href="/" class="font-serif text-2xl font-semibold tracking-tight">
               Work reporter
             </Link>
-            <nav class="ml-auto flex items-center gap-2" aria-label="Public pages">
-              <Link
-                href="/home"
-                class="nav-link"
-                data-active={path === "/home" ? "true" : "false"}
-                aria-current={path === "/home" ? "page" : undefined}
-              >
-                How it works
-              </Link>
-              <Link class="btn btn-primary" href="/signin">
-                Sign in
-              </Link>
-            </nav>
+            <Link class="btn btn-primary ml-auto" href="/signin">
+              Sign in
+            </Link>
           </div>
         </header>
         <main class="mx-auto max-w-5xl px-4 py-10">
