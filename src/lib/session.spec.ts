@@ -13,7 +13,7 @@ describe("safePath", () => {
     expect(safePath("/week")).toBe("/week");
     expect(safePath("/settings")).toBe("/settings");
     expect(safePath("/dashboard")).toBe("/dashboard");
-    expect(safePath("/home?day=2026-12-15")).toBe("/home?day=2026-12-15");
+    expect(safePath("/dashboard?day=2026-12-15")).toBe("/dashboard?day=2026-12-15");
   });
 
   it("rejects open redirects and falls back to the dashboard", () => {

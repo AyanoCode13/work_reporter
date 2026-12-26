@@ -7,10 +7,6 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
-    <loc>https://work-reporter.onrender.com/home</loc>
-    <lastmod>2026-12-26</lastmod>
-  </url>
-  <url>
     <loc>https://work-reporter.onrender.com/privacy</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
