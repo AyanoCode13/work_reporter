@@ -21,8 +21,8 @@ export function readUser(sharedMap: { get(key: string): unknown }): SessionUser 
 
 export function safePath(value: string | null | undefined): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return "/home";
+    return "/dashboard";
   }
-  if (value === "/") return "/home";
+  if (value === "/") return "/dashboard";
   return value;
 }
