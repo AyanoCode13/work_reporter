@@ -55,15 +55,9 @@ export default component$(() => {
       : location.url.pathname;
   const user = session.value?.user;
 
-  if (path === "/privacy" || path === "/terms") {
-    return (
-      <main class="mx-auto min-h-screen max-w-lg px-4 py-16">
-        <Slot />
-      </main>
-    );
-  }
+  const legalPage = path === "/privacy" || path === "/terms";
 
-  if (!user && (path === "/" || path === "/home" || path === "/signin")) {
+  if (!user && (path === "/" || path === "/home" || path === "/signin" || legalPage)) {
     return (
       <div class="min-h-screen">
         <header class="border-b border-line bg-card">
@@ -91,6 +85,10 @@ export default component$(() => {
             <div class="w-full">
               <Slot />
             </div>
+          </main>
+        ) : legalPage ? (
+          <main class="mx-auto max-w-lg px-4 py-16">
+            <Slot />
           </main>
         ) : (
           <main class="mx-auto max-w-5xl px-4 py-10">
